@@ -1,0 +1,39 @@
+name: Build Custom Termux APKs
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Build termux-app (Debug APK)
+        working-directory: termux-app
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Build termux-api (Debug APK)
+        working-directory: termux-api
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Upload Termux APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: termux-custom-apks
+          path: |
+            termux-app/app/build/outputs/apk/debug/*.apk
+            termux-api/app/build/outputs/apk/debug/*.apk
